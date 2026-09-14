@@ -6,11 +6,12 @@ from decimal import Decimal
 from typing import Optional, List, TYPE_CHECKING
 
 import sqlalchemy as sa
-from sqlalchemy import Numeric, String, Index, ForeignKey, DateTime
+from sqlalchemy import Numeric, String, Index, ForeignKey, DateTime, Enum as SQLEnum, Integer, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import Base
+from .types import CartStatusEnum
 
 SCHEMA = "ecom_cart"
 
@@ -20,25 +21,42 @@ if TYPE_CHECKING:
 
 
 class Cart(Base):
-    """Shopping cart."""
-    
+    """Aggregate root for the cart bounded context.
+
+    Owns all cart items within a shopping session. Exactly one active
+    cart per user is enforced at the application/service layer.
+    """
+
     __tablename__ = "cart"
-    __table_args__ = (
-        Index("ix_cart_user_id", "user_id"),
+    __table_args__ = {"schema": SCHEMA}
+
+    user_id: Mapped[str] = mapped_column(
+        UUID(as_uuid=True),
+        nullable=False,
+        index=True,
+        comment="Reference to identity context — no FK across bounded contexts",
+    )
+    status: Mapped[CartStatusEnum] = mapped_column(
+        SQLEnum(
+            CartStatusEnum,
+            name="cartstatusenum",
+            schema=SCHEMA,
+            native_enum=True,
+            values_callable=lambda e: [x.value for x in e],
+        ),
+        default=CartStatusEnum.ACTIVE,
+        nullable=False,
     )
 
-    user_id: Mapped[str] = mapped_column(UUID(as_uuid=True), nullable=False)
-    status: Mapped[str] = mapped_column(String(50), nullable=False)  # ACTIVE, ABANDONED, COMPLETED
-    total_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=0)
-    total_discount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=0)
-    final_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=0)
-    created_at: Mapped[sa.DateTime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+    version: Mapped[int] = mapped_column(
+        Integer,
+        default=1,
+        nullable=False,
+        comment="Optimistic locking — increment on each state change",
     )
 
+    # ── relationships ────────────────────────────────────────────────────────
     items: Mapped[List["CartItem"]] = relationship(
-        back_populates="cart", cascade="all, delete-orphan"
-    )
-    discounts: Mapped[List["CartDiscount"]] = relationship(
-        back_populates="cart", cascade="all, delete-orphan"
+        back_populates="cart",
+        cascade="all, delete-orphan",
     )

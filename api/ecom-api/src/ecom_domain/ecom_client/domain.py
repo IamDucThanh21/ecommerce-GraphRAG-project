@@ -25,3 +25,15 @@ class UserSignupResponse(ECOMClientServiceDomain.Response):
 
 class UserLogoutResponse(ECOMClientServiceDomain.Response):
     pass
+
+class ProfileServiceResponse(ECOMClientServiceDomain.Response):
+    pass
+
+class ProfileAddressServiceResponse(ECOMClientServiceDomain.Response):
+    pass
+
+class ProfileServiceMessage(ECOMClientServiceDomain.Message):
+    pass
+
+class ProfileAddressServiceMessage(ECOMClientServiceDomain.Message):
+    pass

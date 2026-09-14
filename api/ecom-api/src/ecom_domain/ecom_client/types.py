@@ -17,3 +17,11 @@ class UserSourceEnum(Enum):
     MOBILE_KC = "MOBILE_KC"
     DASHBOARD  = "DASHBOARD"
     WEBSITE = "WEBSITE"
+
+class AddressType(Enum):
+    HOME = "HOME"
+    COMPANY = "COMPANY"
+    DORMITORY = "DORMITORY"
+    LOCKER = "LOCKER"
+    STORE = "STORE"
+    OTHER = "OTHER"

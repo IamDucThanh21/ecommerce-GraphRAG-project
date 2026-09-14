@@ -10,7 +10,7 @@ from decimal import Decimal
 
 from ecom_schema.ecom_client.user import User, UserIdentity, UserSession
 from ecom_schema.ecom_client.profile import Profile
-from .types import UserStatusEnum, UserSourceEnum
+from .types import UserStatusEnum, UserSourceEnum, AddressType
 
 from . import logger, config
 from datetime import datetime, timezone, timedelta, date, time
@@ -350,3 +350,116 @@ class EcomClientAggregate(Aggregate):
         )
         for s in sessions:
             await self.statemgr.invalidate(s)
+
+    async def _get_profile_by_user(self, user_id):
+        """Resolve the profile owned by the current user. Single source of truth
+        for profile lookup — profile_id is never trusted from client input."""
+
+        profile = await self.statemgr.find_one("profile", where=dict(user_id=user_id))
+        if profile is None:
+            raise PermissionError("Profile not found for current user.")
+        return profile
+
+
+    async def _get_owned_address(self, *, address_id, user_id):
+        profile = await self._get_profile_by_user(user_id)
+        address = await self.statemgr.find_one(
+            "profile_address", where=dict(_id=str(address_id), profile_id=profile._id)
+        )
+        if address is None:
+            raise PermissionError("Address not found or does not belong to current user.")
+        return profile, address
+
+
+    async def _clear_default_address(self, profile_id):
+        current_default = await self.statemgr.find_one(
+            "profile_address", where=dict(profile_id=profile_id, is_default=True)
+        )
+        if current_default is not None:
+            await self.statemgr.update(current_default, is_default=False)
+
+
+    @action("profile-updated", resources="profile")
+    async def update_profile(self, *, user_id, data):
+        """Update profile fields. Only non-null fields are applied."""
+
+        profile = await self._get_profile_by_user(user_id)
+
+        update_data = {k: v for k, v in data.items() if v is not None}
+        if not update_data:
+            return profile
+
+        profile = await self.statemgr.update(profile, **update_data)
+        return profile
+
+
+    @action("profile-address-added", resources="profile_address")
+    async def create_address(self, *, user_id, data):
+        """Create a new address. First address of a profile auto-becomes default."""
+
+        profile = await self._get_profile_by_user(user_id)
+
+        has_existing = await self.statemgr.exist(
+            "profile_address", where=dict(profile_id=profile._id)
+        )
+        is_default = bool(data.get("is_default")) or not has_existing
+
+        if is_default and has_existing:
+            await self._clear_default_address(profile._id)
+
+        address_id = UUID_GENR()
+        address = self.init_resource(
+            "profile_address",
+            dict(
+                name=data.get("name"),
+                city=data.get("city"),
+                ward=data.get("ward"),
+                address_detail=data.get("address_detail"),
+                address_type=data.get("address_type") or AddressType.HOME,
+                recipient_name=data.get("recipient_name"),
+                recipient_phone=data.get("recipient_phone"),
+                recipient_email=data.get("recipient_email"),
+            ),
+            _id=address_id,
+            profile_id=profile._id,
+            is_default=is_default,
+        )
+        await self.statemgr.insert(address)
+        return address
+
+
+    @action("profile-address-updated", resources="address")
+    async def update_address(self, *, address_id, user_id, data):
+        """Update an address. Swaps default flag off the previous default first."""
+
+        profile, address = await self._get_owned_address(address_id=address_id, user_id=user_id)
+
+        update_data = {k: v for k, v in data.items() if v is not None}
+
+        if update_data.get("is_default") is True and not address.is_default:
+            await self._clear_default_address(profile._id)
+
+        if not update_data:
+            return address
+
+        address = await self.statemgr.update(address, **update_data)
+        return address
+
+
+    @action("profile-address-removed", resources="address")
+    async def remove_address(self, *, address_id, user_id):
+        """Remove an address. If it was default, promote another one if available."""
+
+        profile, address = await self._get_owned_address(address_id=address_id, user_id=user_id)
+
+        was_default = address.is_default
+        await self.statemgr.remove(address)
+
+        if was_default:
+            remaining = await self.statemgr.find_one(
+                "profile_address", where=dict(profile_id=profile._id)
+            )
+            if remaining is not None:
+                await self.statemgr.update(remaining, is_default=True)
+
+        return dict(_id=address_id, removed=True)

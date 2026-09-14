@@ -24,17 +24,17 @@ class CartDiscount(Base):
     
     __tablename__ = "cart_discount"
     __table_args__ = (
-        Index("ix_cart_discount_cart_id", "cart_id"),
+        # Index("ix_cart_discount_cart_id", "cart_id"),
         Index("ix_cart_discount_discount_id", "discount_id"),
     )
 
-    cart_id: Mapped[str] = mapped_column(
-        UUID(as_uuid=True), ForeignKey(f"{SCHEMA}.cart._id"), nullable=False
-    )
+    # cart_id: Mapped[str] = mapped_column(
+    #     UUID(as_uuid=True), ForeignKey(f"{SCHEMA}.cart._id"), nullable=False
+    # )
     discount_id: Mapped[str] = mapped_column(
         UUID(as_uuid=True), ForeignKey(f"{SCHEMA}.discount._id"), nullable=False
     )
     applied_value: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
-    cart: Mapped["Cart"] = relationship(back_populates="discounts")
+    # cart: Mapped["Cart"] = relationship(back_populates="discounts")
     discount: Mapped["Discount"] = relationship()

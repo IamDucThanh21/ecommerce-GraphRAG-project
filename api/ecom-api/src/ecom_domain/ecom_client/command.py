@@ -284,54 +284,104 @@ class SignOutCommand(Command):
             _type="user-logout-response"
         )
 
+class UpdateProfileCommand(Command):
+    """Update the current user's profile info."""
 
-# class CreateUserCommand(Command):
-#     """Command to create a new user (legacy)."""
-
-#     class Meta:
-#         key = "create-new-user"
-#         description = "Command to create a new user in the system."
-#         resources = ("user",)
-#         resource_init = True
-#         auth_required = False
-
-#     async def _process(self, agg, stm, payload):
-#         username = "Đức Thành"
-
-#         yield agg.create_response(
-#             status="success",
-#             message="User created successfully.",
-#             data={
-#                 "username": username
-#             }
-#         )
-
-class UpdateUserCommand(Command):
-    Data = datadef.UpdateInformationUser
+    Data = datadef.UpdateProfileData
 
     class Meta:
-        key = "update_user"
-        description = "ommand to update a user exist in the system."
-        resources = ("user",)
+        key = "update-profile"
+        description = "Update profile fields for the current user."
+        resources = ("profile",)
         resource_init = True
+        tags = ["profile"]
         auth_required = True
+        policy_required = False
 
     async def _process(self, agg, stm, payload):
-
-        data_update = serialize_mapping(payload)
+        data = serialize_mapping(payload)
         user_id = agg.get_context().user_id
-        # profile = await stm.get_profile(user_id)
-        
-        user = await stm.find_one(
-            "user",
-            where={"_id": str(user_id)}
-        )
+
+        result = await agg.update_profile(user_id=user_id, data=data)
 
         yield agg.create_response(
-            status="success",
-            message="User created successfully.",
-            data={
-                "user_id": str(user_id),
-                "user": user
-            }
+            serialize_mapping(result),
+            _type="profile-service-response",
+        )
+
+
+class CreateAddressCommand(Command):
+    """Add a new delivery address to the current user's profile."""
+
+    Data = datadef.CreateAddressData
+
+    class Meta:
+        key = "create-address"
+        description = "Create a new address for the current profile."
+        resources = ("profile-address",)
+        resource_init = True
+        tags = ["profile", "address"]
+        auth_required = True
+        policy_required = False
+
+    async def _process(self, agg, stm, payload):
+        data = serialize_mapping(payload)
+        user_id = agg.get_context().user_id
+
+        result = await agg.create_address(user_id=user_id, data=data)
+
+        yield agg.create_response(
+            serialize_mapping(result),
+            _type="profile-address-service-response",
+        )
+
+
+class UpdateAddressCommand(Command):
+    """Update an existing address belonging to the current user's profile."""
+
+    Data = datadef.UpdateAddressData
+
+    class Meta:
+        key = "update-address"
+        description = "Update an address for the current user's profile."
+        resources = ("address",)
+        resource_init = False
+        tags = ["profile", "address"]
+        auth_required = True
+        policy_required = False
+
+    async def _process(self, agg, stm, payload):
+        data = serialize_mapping(payload)
+        user_id = agg.get_context().user_id
+        address_id = agg.get_aggroot().identifier
+
+        result = await agg.update_address(address_id=address_id, user_id=user_id, data=data)
+
+        yield agg.create_response(
+            serialize_mapping(result),
+            _type="profile-address-service-response",
+        )
+
+
+class RemoveAddressCommand(Command):
+    """Remove a delivery address belonging to the current user's profile."""
+
+    class Meta:
+        key = "remove-address"
+        description = "Remove an address from the current user's profile."
+        resources = ("address",)
+        resource_init = False
+        tags = ["profile", "address"]
+        auth_required = True
+        policy_required = False
+
+    async def _process(self, agg, stm, payload):
+        user_id = agg.get_context().user_id
+        address_id = agg.get_aggroot().identifier
+
+        result = await agg.remove_address(address_id=address_id, user_id=user_id)
+
+        yield agg.create_response(
+            serialize_mapping(result),
+            _type="profile-address-service-response",
         )

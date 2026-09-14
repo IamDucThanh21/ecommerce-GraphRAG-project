@@ -12,7 +12,7 @@ from typing import List, Optional, TYPE_CHECKING
 import uuid
 
 from . import Base
-from .types import UserStatusEnum
+from .types import UserStatusEnum, AddressType
 
 if TYPE_CHECKING:
     from .user import User
@@ -114,6 +114,10 @@ class Profile(Base):
     # )
     # group_links: Mapped[List["ProfileGroup"]] = relationship(back_populates="profile")
 
+    addresses: Mapped[List["ProfileAddress"]] = relationship(
+        back_populates="profile", cascade="all, delete-orphan"
+    )
+
 
 # class ProfileLocation(Base):
 #     """Stores device / geo information for a profile."""
@@ -133,6 +137,41 @@ class Profile(Base):
 #     lng: Mapped[Optional[float]] = mapped_column()
 
 #     profile: Mapped["Profile"] = relationship(back_populates="locations")
+class ProfileAddress(Base):
+    """Delivery address definition for a profile."""
+
+    __tablename__ = "profile_address"
+    __table_args__ = (Index("ux_address_profile_default", "profile_id", unique=True, postgresql_where=text("is_default = true")),
+                      {"schema": SCHEMA},)
+
+    profile_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey(f"{SCHEMA}.profile._id"), nullable=False
+    )
+
+    name: Mapped[str] = mapped_column(String(255), nullable=False)  # tên gợi nhớ: "Nhà riêng", "Công ty"
+    city: Mapped[str] = mapped_column(String(255), nullable=False)
+    ward: Mapped[str] = mapped_column(String(255), nullable=False)
+    address_detail: Mapped[str] = mapped_column(String(2048), nullable=False)
+
+    address_type: Mapped[AddressType] = mapped_column(
+        SQLEnum(
+            AddressType,
+            name="address_type",
+            schema=SCHEMA,
+            values_callable=lambda obj: [e.value for e in obj],
+        ),
+        nullable=False,
+        default=AddressType.HOME,
+    )
+
+    # --- recipient info: gắn liền với địa chỉ, không phải với profile ---
+    recipient_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    recipient_phone: Mapped[str] = mapped_column(String(32), nullable=False)
+    recipient_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
+    is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    profile: Mapped["Profile"] = relationship(back_populates="addresses")
 
 
 class ProfileStatus(Base):

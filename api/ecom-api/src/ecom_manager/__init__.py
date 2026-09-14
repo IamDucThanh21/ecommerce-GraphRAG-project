@@ -21,7 +21,7 @@ from fluvius.mcp import configure_mcp_server
 # from fluvius_beam import configure_beam_client
 # Import the loan application process workflow
 # from . import process
-from ecom_domain import ecom_client, ecom_product, ecom_message, ecom_ai, ecom_discuss
+from ecom_domain import ecom_client, ecom_product, ecom_message, ecom_ai, ecom_discuss, ecom_cart
 from .jwt_provider import JWTAuthProvider
 # from ecom_domain.ecom_ai.neo4j_client import setup as neo4j_setup
 # from ecom_domain.ecom_ai.ai_client import init_client as init_ai_client
@@ -36,7 +36,8 @@ domains = (
     'ecom_domain.ecom_product.ECOMProductServiceDomain',
     'ecom_domain.ecom_message.ECOMMessageServiceDomain',
     'ecom_domain.ecom_ai.ECOMAIServiceDomain',
-    'ecom_domain.ecom_discuss.ECOMDiscussServiceDomain'
+    'ecom_domain.ecom_discuss.ECOMDiscussServiceDomain',
+    'ecom_domain.ecom_cart.ECOMCartServiceDomain'
     # WorkflowDomain,
     # 'rfx_idm.IDMDomain',
     # 'rfx_user.UserProfileDomain',
@@ -50,6 +51,7 @@ queries = (
     'ecom_domain.ecom_product.ECOMProductQueryManager',
     'ecom_domain.ecom_message.ECOMMessageQueryManager',
     'ecom_domain.ecom_discuss.ECOMDiscussQueryManager',
+    'ecom_domain.ecom_cart.ECOMCartQueryManager',
     # WorkflowQueryManager,
     # 'rfx_idm.IDMQueryManager',
     # 'rfx_user.UserProfileQueryManager',

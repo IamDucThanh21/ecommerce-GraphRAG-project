@@ -35,4 +35,51 @@ export interface AccessoryCategory {
   icon: string;
 }
 
-export type Page = 'home' | 'listing' | 'detail' | 'auth';
+export type Page = 'home' | 'listing' | 'detail' | 'auth' | 'cart' | 'checkout' | 'profile-overview' | 'profile-info';
+
+export interface CartItem {
+  id: string;
+  name: string;
+  price: number; // in VND
+  originalPrice: number; // in VND
+  image: string;
+  quantity: number;
+  selected: boolean;
+  brand: string;
+  specs: {
+    wattage?: string;
+    connector?: string;
+    protocol?: string;
+  };
+}
+
+export interface UserProfile {
+  name: string;
+  avatar: string;
+  phone: string;
+  email: string;
+  gender: 'Nam' | 'Nữ' | 'Khác';
+  birthday: string;
+  level: string; // e.g. "TechClub Gold", "Thành viên TechSilver"
+  totalOrders: number;
+  lastUpdated: string;
+}
+
+export interface Address {
+  id: string;
+  title: string; // e.g. "Nhà riêng", "Công ty"
+  receiverName: string;
+  phone: string;
+  detailAddress: string;
+  isDefault: boolean;
+  type: 'home' | 'company' | 'office';
+}
+
+export interface DiscountCode {
+  code: string;
+  discountValue: number;
+  isApplied: boolean;
+  minOrderValue?: number;
+}
+
+export type AppScreen = 'cart' | 'checkout' | 'profile-overview' | 'profile-info';

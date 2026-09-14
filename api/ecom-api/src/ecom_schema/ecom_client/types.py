@@ -18,6 +18,14 @@ class UserSourceEnum(str, Enum):
     DASHBOARD  = "DASHBOARD"
     WEBSITE = "WEBSITE"
 
+class AddressType(str, Enum):
+    HOME = "home"
+    COMPANY = "company"
+    DORMITORY = "dormitory"
+    LOCKER = "locker"
+    STORE = "store"
+    OTHER = "other"
+
 # class UserRoleEnum(Enum):
 #     ADMIN = "ADMIN"
 #     CLIENT = "CLIENT"

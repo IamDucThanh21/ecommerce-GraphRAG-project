@@ -9,6 +9,7 @@ import { Page } from '../types';
 import logoImage from '../assets/images/w.png';
 import { useAuth } from '../contexts/AuthContext';
 import { apiClient, ProductVariant } from '../api/client';
+import { toast } from 'react-toastify';
 
 // console.log('Navbar loaded');
 
@@ -31,6 +32,31 @@ export default function Navbar({ currentPage, setPage, setCategoryId, setSearchT
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState('');
 
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    const loadCartSummary = async () => {
+      if (!isAuthenticated) {
+        setCartCount(0);
+        return;
+      }
+
+      try {
+        const response = await apiClient.cartSummary();
+
+        if (response.data.length > 0) {
+          setCartCount(response.data[0].total_items);
+        } else {
+          setCartCount(0);
+        }
+      } catch (error) {
+        console.error("Failed to load cart summary:", error);
+        setCartCount(0);
+      }
+    };
+
+    loadCartSummary();
+  }, [isAuthenticated]);
   const [categories, setCategories] =
     useState<Category[]>([]);
 
@@ -61,6 +87,7 @@ export default function Navbar({ currentPage, setPage, setCategoryId, setSearchT
     setShowUserMenu(false);
     setPage('home');
   };
+
   const navItems = [
     { label: 'Shop', id: 'home' },
     { label: 'Products', id: 'listing' },
@@ -76,6 +103,15 @@ export default function Navbar({ currentPage, setPage, setCategoryId, setSearchT
     setCategoryId('');
     setSearchText(searchKeyword.trim());
     setPage('listing');
+  };
+
+  const handleOpenCart = () => {
+    if (!isAuthenticated) {      
+      toast.warning('Xin vui lòng đăng nhập');
+      return;
+    }
+
+    setPage('cart');
   };
 
   return (
@@ -151,9 +187,20 @@ export default function Navbar({ currentPage, setPage, setCategoryId, setSearchT
         </div>
 
         <div className="flex items-center gap-2 md:gap-4 shrink-0">
-          <button className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-zinc-900/5 active:scale-95 transition-all outline-none relative">
+          {/* <button className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-zinc-900/5 active:scale-95 transition-all outline-none relative">
             <ShoppingCart className="w-6 h-6 text-zinc-800" />
             <span className="absolute top-2 right-2 w-4 h-4 bg-[#ba1a1a] text-white text-[10px] flex items-center justify-center rounded-full font-bold">3</span>
+          </button> */}
+          <button
+            onClick={handleOpenCart}
+            className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-zinc-900/5 active:scale-95 transition-all outline-none relative"
+          >
+            <ShoppingCart className="w-6 h-6 text-zinc-800" />
+            {cartCount > 0 && (
+              <span className="absolute top-2 right-2 min-w-[16px] h-4 px-1 bg-[#ba1a1a] text-white text-[10px] flex items-center justify-center rounded-full font-bold">
+                {cartCount}
+              </span>
+            )}
           </button>
           
           <div className="relative group/user">

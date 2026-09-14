@@ -298,6 +298,8 @@ export interface SendMessageResponse {
   status: string;
 }
 
+// Review
+
 export interface ReviewSummaryGroup {
   _id: string;
   group_name: string;
@@ -362,6 +364,73 @@ export interface CreateCommentResponse {
     };
   };
   status: string;
+}
+
+// Cart
+export interface CartSummary {
+  id: string;
+  created: string;
+  updated: string;
+  _realm: string;
+  user_id: string;
+  status: string;
+  version: number;
+  total_items: number;
+  selected_total_amount: number;
+}
+
+export interface CartSummaryResponse {
+  data: CartSummary[];
+  pagination: {
+    limit: number;
+    offset: number;
+    page: number;
+    total: number;
+    pages: number;
+  };
+}
+
+export interface CartItemDetail {
+  id: string;
+  created: string;
+  updated: string;
+  cart_id: string;
+  product_variant_id: string;
+
+  quantity: number;
+  unit_price: number;
+  final_price: number;
+  is_selected: boolean;
+
+  product_id: string;
+  product_name: string;
+  product_status: string;
+
+  variant_sku: string;
+
+  base_price: number;
+  current_price: number;
+
+  stock_quantity: number;
+  variant_status: string;
+
+  attributes: {
+    color?: string;
+    [key: string]: string | undefined;
+  };
+
+  image_url: string;
+}
+
+export interface CartItemDetailResponse {
+  data: CartItemDetail[];
+  pagination: {
+    limit: number;
+    offset: number;
+    page: number;
+    total: number;
+    pages: number;
+  };
 }
 
 const encodeQuery = (queryObject: Record<string, unknown>) =>
@@ -765,6 +834,27 @@ class ApiClient {
       "POST",
       "/ecom-discuss:create-comment/comment/:new",
       payload
+    );
+  }
+
+  // Cart
+  public async cartSummary(
+    page: number = 1,
+    limit: number = 25
+  ): Promise<CartSummaryResponse> {
+    return this.request<CartSummaryResponse>(
+      "GET",
+      `/ecom-cart.cart-summary/?limit=${limit}&page=${page}`
+    );
+  }
+
+  public async cartItemDetail(
+    page: number = 1,
+    limit: number = 25
+  ): Promise<CartItemDetailResponse> {
+    return this.request<CartItemDetailResponse>(
+      "GET",
+      `/ecom-cart.cart-item-detail/?limit=${limit}&page=${page}`
     );
   }
 }
