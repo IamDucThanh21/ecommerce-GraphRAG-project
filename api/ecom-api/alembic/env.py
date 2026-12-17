@@ -12,11 +12,11 @@ os.environ["REGISTER_PG_ENTITIES"] = "true"
 
 # All schema bases inherit from TTPConnector.__data_schema_base__
 # Import the connector and all schema modules to register their models
-from ecom_schema import config as ecom_config
-from ecom_schema import EcomConnector
+from ..src.ecom_schema import config as ecom_config
+from ..src.ecom_schema import EcomConnector
 
 # Import all schema modules to ensure their models are registered
-from ecom_schema import _schema, _pgentity
+from ..src.ecom_schema import _schema, _pgentity
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
