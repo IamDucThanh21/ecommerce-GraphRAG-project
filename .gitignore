@@ -1,0 +1,32 @@
+# Secrets (just loads env/<TARGET_ENV>/package.env)
+.env
+.env.*
+!.env.example
+env/*/package.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+
+# Jupyter, logs, OS, IDE
+.ipynb_checkpoints/
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Local-only folders
+/ai-service/
+/crawl_data/
+/database/
