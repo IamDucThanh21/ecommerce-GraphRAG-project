@@ -32,3 +32,4 @@ markdown
 markupsafe
 alembic_utils
 napas-qr-python
+google-genai
