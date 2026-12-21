@@ -1,4 +1,9 @@
 #!/bin/sh
 
 export PYTHONPATH=${PYTHONPATH:-"./examples:./lib:./src"}
-python -m fluvius.manager -- $*
+
+if [ -n "$TARGET_ENV" ] && [ -z "$FLUVIUS_CONFIG_FILE" ]; then
+    export FLUVIUS_CONFIG_FILE="env/${TARGET_ENV}/cfg/base.ini|env/${TARGET_ENV}/cfg/config.ini"
+fi
+
+python -m fluvius.manager -- "$@"

@@ -1,3 +1,8 @@
+set dotenv-required := true
+set dotenv-filename := x"./env/${TARGET_ENV}/package.env"
+
+export FLUVIUS_CONFIG_FILE := "env/" + env("TARGET_ENV", "develop") + "/cfg/base.ini|env/" + env("TARGET_ENV", "develop") + "/cfg/config.ini"
+
 mod alembic "../../justlib/alembic.just"
 
 export PYTHONPATH:="./src:./lib:./tests/_lib:../rfx-base/src"

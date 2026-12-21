@@ -29,4 +29,4 @@ dist/
 # Local-only folders
 /ai-service/
 /crawl_data/
-/database/
+/database/__pycache__/
