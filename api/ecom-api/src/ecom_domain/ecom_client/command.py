@@ -16,7 +16,7 @@ from fastapi import Request, HTTPException
 Command = ECOMClientServiceDomain.Command
 
 # JWT Configuration
-JWT_SECRET_KEY = "your-secret-key-change-in-production"  # Should come from environment
+JWT_SECRET_KEY = config.JWT_SECRET_KEY
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 

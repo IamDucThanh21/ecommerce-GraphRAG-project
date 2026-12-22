@@ -9,7 +9,7 @@ from fluvius.error import BadRequestError
 from . import config
 
 # JWT Configuration
-JWT_SECRET_KEY = config.JWT_SECRET_KEY if hasattr(config, 'JWT_SECRET_KEY') else "your-secret-key-change-in-production"
+JWT_SECRET_KEY = config.JWT_SECRET_KEY
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = config.JWT_EXPIRATION_HOURS if hasattr(config, 'JWT_EXPIRATION_HOURS') else 24
 

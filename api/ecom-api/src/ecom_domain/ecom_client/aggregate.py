@@ -17,7 +17,7 @@ from datetime import datetime, timezone, timedelta, date, time
 
 
 # JWT Configuration
-JWT_SECRET_KEY = config.JWT_SECRET_KEY if hasattr(config, 'JWT_SECRET_KEY') else "your-secret-key-change-in-production"
+JWT_SECRET_KEY = config.JWT_SECRET_KEY
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 24
 
