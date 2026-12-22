@@ -65,3 +65,24 @@ app = create_app(root_path='/api/v1') \
     | configure_domain_manager(*domains) \
     | configure_query_manager(*queries) \
     | configure_mcp_server()
+
+
+import asyncio
+from contextlib import asynccontextmanager
+
+from ecom_domain.ecom_ai import startup as ai_startup
+
+_fluvius_lifespan = app.router.lifespan_context
+
+
+@asynccontextmanager
+async def lifespan(app_):
+    async with _fluvius_lifespan(app_) as state:
+        await asyncio.to_thread(ai_startup.warmup)  # doesn't block the event loop
+        try:
+            yield state
+        finally:
+            ai_startup.teardown()
+
+
+app.router.lifespan_context = lifespan

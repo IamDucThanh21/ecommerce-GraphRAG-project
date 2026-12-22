@@ -10,6 +10,7 @@ import jwt
 import uuid
 import re
 from decimal import Decimal
+import asyncio
 import json
 
 # from ecom_schema.ecom_client.user import User, UserIdentity, UserSession
@@ -264,7 +265,9 @@ class EcomMessageAggregate(Aggregate):
         prior_context_dict = self._snapshot_to_dict(prior_context)
 
         try:
-            result = ask_graph(user_content, prior_context=prior_context_dict)
+            result = await asyncio.to_thread(
+                ask_graph, user_content, prior_context=prior_context_dict
+            )
             bot_content = result["answer"]
             product_ids = result.get("product_ids", [])
             context = result["context"]
@@ -274,6 +277,8 @@ class EcomMessageAggregate(Aggregate):
             await self.save_context_snapshot(conversation_id=conversation_id, context=context)
 
         except Exception:
+            logger.exception("ask_graph failed")
+            answer = "Xin lỗi, hiện mình chưa thể tư vấn. Bạn vui lòng thử lại sau nhé."
             bot_content = "Xin lỗi, tôi không thể trả lời ngay bây giờ."
             product_ids = []
             cypher = None
