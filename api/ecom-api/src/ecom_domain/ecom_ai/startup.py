@@ -21,6 +21,15 @@ _driver: Optional[Driver] = None
 _ai_client: Optional[AIClient] = None
 
 
+def warmup() -> None:
+    """Try to initialize early; getters retry later if this fails."""
+    for init in (setup_neo4j, setup_gemini):
+        try:
+            init()
+        except Exception:
+            logger.exception("%s failed at startup", init.__name__)
+
+
 # ── Setup ─────────────────────────────────────────────────────────────────────
 
 def setup_neo4j() -> Driver:
@@ -68,19 +77,31 @@ def setup() -> dict:
 
 # ── Getters ───────────────────────────────────────────────────────────────────
 
+# def get_driver() -> Driver:
+#     """Return the initialized Neo4j driver. Raises if setup() was not called."""
+#     if _driver is None:
+#         raise RuntimeError("Neo4j driver not initialized. Call setup() at startup.")
+#     return _driver
 def get_driver() -> Driver:
-    """Return the initialized Neo4j driver. Raises if setup() was not called."""
+    """Return the Neo4j driver, initializing it on first use."""
     if _driver is None:
-        raise RuntimeError("Neo4j driver not initialized. Call setup() at startup.")
+        setup_neo4j()
     return _driver
 
 
-def get_ai_client() -> AIClient:
-    """Return the initialized Gemini AI client. Raises if setup() was not called."""
-    if _ai_client is None:
-        raise RuntimeError("Gemini AI client not initialized. Call setup() at startup.")
-    return _ai_client
+# def get_ai_client() -> AIClient:
+#     """Return the initialized Gemini AI client. Raises if setup() was not called."""
+#     if _ai_client is None:
+#         setup_gemini()  # Attempt to initialize Gemini if not already done
+#         raise RuntimeError("Gemini AI client not initialized. Call setup() at startup.")
+#     return _ai_client
 
+def get_ai_client():
+    if _ai_client is None:
+        setup_gemini()
+    if _ai_client is None:
+        raise RuntimeError("Gemini AI client not initialized.")
+    return _ai_client
 
 # ── Health check ──────────────────────────────────────────────────────────────
 
