@@ -1,0 +1,54 @@
+name: wisetech
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ecommerce
+      POSTGRES_DB: ecommerce
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce -d ecommerce"]
+      interval: 5s
+      retries: 20
+
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?}
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512M
+    ports:   # host side shifted to avoid clashing with a local Neo4j
+      - "127.0.0.1:7475:7474"
+      - "127.0.0.1:7688:7687"
+    volumes: [neo4jdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p '${NEO4J_PASSWORD}' 'RETURN 1'"]
+      interval: 10s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: api/ecom-api/Dockerfile
+    env_file: env/docker/package.env
+    environment:
+      FLUVIUS_CONFIG_FILE: env/docker/cfg/config.ini
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      DB_DSN: postgresql+asyncpg://ecommerce:${POSTGRES_PASSWORD}@postgres:5432/ecommerce
+    volumes: ["./env/docker/cfg:/app/env/docker/cfg:ro"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      neo4j: { condition: service_healthy }
+
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:80"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  neo4jdata:

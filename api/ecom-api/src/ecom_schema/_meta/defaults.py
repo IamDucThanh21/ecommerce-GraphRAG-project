@@ -1,6 +1,7 @@
 MAX_MUTATIONS = 50
 # Database Configuration
-DB_DSN = "postgresql+asyncpg://ecommerce:123456@localhost:5432/ecommerce"
+import os
+DB_DSN = os.getenv("DB_DSN", "postgresql+asyncpg://ecommerce:123456@localhost:5432/ecommerce")
 DB_SCHEMA = "ecom_schema"
 
 

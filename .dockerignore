@@ -1,0 +1,9 @@
+.git
+**/__pycache__
+**/node_modules
+**/.venv
+env
+ai-service
+crawl_data
+database
+frontend
